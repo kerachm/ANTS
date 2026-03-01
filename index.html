@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANTS</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+    --red:#ff2e2e;
+    --glass:rgba(255,255,255,0.05);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+    font-family:'Orbitron',sans-serif;
+    background: radial-gradient(circle at 50% 30%, #220000 0%, #000 70%);
+    color:white;
+    overflow-x:hidden;
+    perspective:1000px;
+}
+
+/* ESTRELLAS Y POLVO */
+#stars, #dust{
+    position:fixed;
+    top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:-2;
+}
+.star, .particle{
+    position:absolute;
+    border-radius:50%;
+    will-change:transform;
+}
+.star{background:white;opacity:0.7;}
+.particle{background:rgba(255,100,80,0.08);}
+
+/* PLANETA MARTE BRILLANTE */
+#mars{
+    position:absolute;
+    top:8%;
+    left:50%;
+    transform:translateX(-50%);
+    width:220px; height:220px;
+    background:radial-gradient(circle at 30% 30%, #ff8080, #660000 80%);
+    border-radius:50%;
+    box-shadow:0 0 80px #ff6666, 0 0 160px rgba(255,0,0,0.3);
+    animation:marsRotate 80s linear infinite, marsFloat 20s ease-in-out infinite alternate, marsGlow 2.5s ease-in-out infinite alternate;
+    opacity:0.4;
+    z-index:-1;
+}
+@keyframes marsGlow{
+    0%{box-shadow:0 0 60px #ff6666,0 0 120px rgba(255,0,0,0.3);}
+    50%{box-shadow:0 0 90px #ff8080,0 0 180px rgba(255,50,50,0.35);}
+    100%{box-shadow:0 0 60px #ff6666,0 0 120px rgba(255,0,0,0.3);}
+}
+@keyframes marsRotate{
+    0%{transform:translateX(-50%) rotate(0deg);}
+    100%{transform:translateX(-50%) rotate(360deg);}
+}
+@keyframes marsFloat{
+    0%{top:8%;}
+    50%{top:7%;}
+    100%{top:8%;}
+}
+
+/* HEADER */
+header{
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:20px;
+}
+h1{
+    font-size:5rem;
+    font-weight:900;
+    color:var(--red);
+    letter-spacing:8px;
+    text-shadow:0 0 20px red,0 0 60px darkred;
+    animation:glow 3s ease-in-out infinite alternate;
+}
+@keyframes glow{from{text-shadow:0 0 20px red;}to{text-shadow:0 0 50px red,0 0 80px darkred;}}
+header p{
+    margin-top:20px;
+    opacity:0.8;
+    font-size:1.2rem;
+    animation:fadeInText 3s ease-in-out forwards;
+}
+@keyframes fadeInText{0%{opacity:0; transform:translateY(20px);}100%{opacity:0.8; transform:translateY(0);}}
+
+/* SECCIONES */
+.section{
+    max-width:1000px;
+    margin:auto;
+    padding:80px 20px;
+}
+
+/* TARJETAS HOLOGRÁFICAS */
+.card{
+    background:var(--glass);
+    backdrop-filter:blur(15px);
+    border:1px solid rgba(255,255,255,0.1);
+    padding:30px;
+    margin:40px 0;
+    border-radius:15px;
+    box-shadow:0 0 60px rgba(255,0,0,0.15);
+    opacity:0;
+    transform:translateY(40px);
+    transition:all 1s ease;
+    position:relative;
+}
+.card.visible{
+    opacity:1;
+    transform:translateY(0);
+}
+.card::before{
+    content:"";
+    position:absolute;
+    top:-2px; left:-2px; right:-2px; bottom:-2px;
+    border:2px solid rgba(255,255,255,0.1);
+    border-radius:16px;
+    pointer-events:none;
+    animation:borderGlow 5s linear infinite;
+}
+@keyframes borderGlow{
+    0%{box-shadow:0 0 5px rgba(255,0,0,0.1);}
+    50%{box-shadow:0 0 15px rgba(255,0,0,0.2);}
+    100%{box-shadow:0 0 5px rgba(255,0,0,0.1);}
+}
+.card h2{
+    color:var(--red);
+    margin-bottom:20px;
+}
+
+/* LISTAS HOLOGRÁFICAS */
+ul{list-style:none;}
+li{
+    margin:12px 0;
+    padding-left:10px;
+    transition:0.4s;
+    position:relative;
+    opacity:0;
+    transform:translateX(-20px);
+}
+li.visible{
+    opacity:1;
+    transform:translateX(0);
+    transition:all 0.6s ease;
+}
+li::before{
+    content:"▹";
+    color:var(--red);
+    position:absolute;
+    left:0;
+}
+li:hover{
+    transform:translateX(15px);
+    color:var(--red);
+    text-shadow:0 0 15px red;
+}
+
+/* BOTÓN */
+button{
+    display:block;
+    margin:60px auto;
+    padding:18px 50px;
+    font-size:1.3rem;
+    background:transparent;
+    border:2px solid var(--red);
+    color:var(--red);
+    border-radius:50px;
+    cursor:pointer;
+    transition:0.4s;
+    position:relative;
+    overflow:hidden;
+}
+button::after{
+    content:"";
+    position:absolute;
+    width:200%;
+    height:200%;
+    top:-50%;
+    left:-50%;
+    background:rgba(255,255,255,0.05);
+    transform:rotate(45deg);
+    transition:0.5s;
+}
+button:hover::after{transform:rotate(45deg) translate(50%,50%);}
+button:hover{background:var(--red);color:black;box-shadow:0 0 30px red;}
+
+/* FOOTER */
+footer{
+    text-align:center;
+    padding:50px;
+    background:#080808;
+    font-size:0.9rem;
+    opacity:0.7;
+}
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div id="dust"></div>
+<div id="mars"></div>
+
+<header>
+<h1>ANTS</h1>
+<p>Marte nunca estuvo vacío. La historia está a punto de revelarse…</p>
+</header>
+
+<div class="section">
+<div class="card"><h2>Historia</h2><p id="story"></p></div>
+<div class="card"><h2>Revelaciones del Mago Hormiga</h2><ul id="revelations"></ul></div>
+<div class="card"><h2>Objetos Entregados</h2><ul id="items"></ul></div>
+<div class="card"><h2>Misión Final</h2><ul id="mission"></ul></div>
+<button onclick="iniciar()">INICIAR MISIÓN</button>
+</div>
+
+<footer>2147 — Proyecto ANTS — Señal Clasificada</footer>
+
+<script>
+// JSON
+const data = {
+historia:"En 2147 la Tierra detecta señales anómalas bajo Marte. Un astronauta es enviado en secreto. Al aterrizar descubre que Marte alberga una civilización de hormigas humanoides milenarias. Destruyen su nave. Durante su huida encuentra al Mago Hormiga, quien revela que Marte fue el planeta original de su especie y que la humanidad solo repite un ciclo de colonización inevitable.",
+revelaciones:["La civilización hormiga existía antes que los humanos.","Marte fue su planeta original.","Los humanos repiten el ciclo de invasión."],
+objetos:["🧪 Poción de Resistencia","⚡ Poción de Velocidad","❤️ Poción de Curación","👾 Mascota alienígena con poderes especiales"],
+mision:["Recuperar las piezas de la nave.","Derrotar a los guardianes.","Enfrentar a la Reina.","Escapar de Marte."]
+};
+document.getElementById("story").textContent=data.historia;
+data.revelaciones.forEach(t=>{let li=document.createElement("li");li.textContent=t;document.getElementById("revelations").appendChild(li);});
+data.objetos.forEach(t=>{let li=document.createElement("li");li.textContent=t;document.getElementById("items").appendChild(li);});
+data.mision.forEach(t=>{let li=document.createElement("li");li.textContent=t;document.getElementById("mission").appendChild(li);});
+
+// SCROLL ANIMACIONES TARJETAS
+const cards=document.querySelectorAll(".card");
+const observer=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+        if(entry.isIntersecting){
+            entry.target.classList.add("visible");
+            const listItems=entry.target.querySelectorAll("li");
+            listItems.forEach((li,i)=>{
+                setTimeout(()=>li.classList.add("visible"), i*200);
+            });
+        }
+    });
+},{threshold:0.2});
+cards.forEach(card=>observer.observe(card));
+
+// PARTICULAS INTERACTIVAS
+const starContainer=document.getElementById("stars");
+for(let i=0;i<120;i++){
+    const s=document.createElement("div");
+    s.className="star";
+    s.x=Math.random()*window.innerWidth;
+    s.y=Math.random()*window.innerHeight;
+    s.speed=Math.random()*0.2+0.05;
+    s.size=Math.random()*2+1;
+    s.style.width=s.style.height=s.size+"px";
+    starContainer.appendChild(s);
+}
+
+const dustContainer=document.getElementById("dust");
+const particles=[];
+for(let i=0;i<150;i++){
+    const p=document.createElement("div");
+    p.className="particle";
+    p.x=Math.random()*window.innerWidth;
+    p.y=Math.random()*window.innerHeight;
+    p.speed=Math.random()*0.25+0.05;
+    p.size=Math.random()*2+1;
+    p.style.width=p.style.height=p.size+"px";
+    dustContainer.appendChild(p);
+    particles.push(p);
+}
+
+let mouseX=0, mouseY=0;
+document.addEventListener("mousemove",e=>{mouseX=e.clientX; mouseY=e.clientY;});
+
+// Animación estrellas y polvo + scroll
+function animate(){
+    const scrollY=window.scrollY*0.1; // efecto parallax
+    document.querySelectorAll(".star").forEach(s=>{
+        s.y-=s.speed;
+        s.x+=Math.sin(Date.now()*0.001 + s.y)*0.05;
+        s.style.transform=`translate(${s.x}px,${s.y+scrollY}px)`;
+        if(s.y+scrollY<0) s.y=window.innerHeight;
+        if(s.x<0) s.x=window.innerWidth;
+        if(s.x>window.innerWidth) s.x=0;
+    });
+    particles.forEach(p=>{
+        p.y-=p.speed+(mouseY/window.innerHeight)*0.2;
+        p.x+= (mouseX/window.innerWidth-0.5)*0.1;
+        p.style.transform=`translate(${p.x}px,${p.y+scrollY}px)`;
+        if(p.y+scrollY<0) p.y=window.innerHeight;
+        if(p.x<0) p.x=window.innerWidth;
+        if(p.x>window.innerWidth) p.x=0;
+    });
+    const mars=document.getElementById("mars");
+    mars.style.transform=`translateX(-50%) translateY(${scrollY*0.3}px) rotate(${scrollY*0.05}deg)`;
+    requestAnimationFrame(animate);
+}
+animate();
+
+function iniciar(){alert("🚀 Transmisión iniciada... La Reina ya conoce tu presencia.");}
+</script>
+</body>
+</html>
